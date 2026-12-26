@@ -5,13 +5,15 @@ import { weekDays } from '../../utils/availability';
 type TeamMemberFormProps = {
   staffMember?: Staff;
   services: Service[];
-  onSave: (person: Omit<Staff, 'id'>) => void;
+  onSave: (person: Omit<Staff, 'id'>, account?: { email: string; password: string }) => void;
   onCancel: () => void;
 };
 
 export function TeamMemberForm({ staffMember, services, onSave, onCancel }: TeamMemberFormProps) {
   const isEditing = Boolean(staffMember);
   const [name, setName] = useState(staffMember?.name || '');
+  const [email, setEmail] = useState('');
+  const [password] = useState('Staff@123');
   const [role, setRole] = useState(staffMember?.role || 'Stylist');
   const [imageUrl, setImageUrl] = useState(staffMember?.imageUrl || '');
   const [specialties, setSpecialties] = useState(
@@ -42,7 +44,7 @@ export function TeamMemberForm({ staffMember, services, onSave, onCancel }: Team
       endTime,
       daysOff: daysOff.split(',').map(day => day.trim()).filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day)),
       active: staffMember?.active ?? true,
-    });
+    }, isEditing ? undefined : { email: email.trim(), password });
   }
 
   return (
@@ -55,6 +57,18 @@ export function TeamMemberForm({ staffMember, services, onSave, onCancel }: Team
       </div>
 
       <div className="form-grid">
+        {!isEditing && (
+          <>
+            <div>
+              <label className="label" htmlFor="team-member-email">Staff login email</label>
+              <input id="team-member-email" className="field" type="email" value={email} onChange={event => setEmail(event.target.value)} required />
+            </div>
+            <div>
+              <label className="label" htmlFor="team-member-password">Default staff password</label>
+              <input id="team-member-password" className="field" value={password} readOnly />
+            </div>
+          </>
+        )}
         <div>
           <label className="label" htmlFor="team-member-name">Name</label>
           <input
@@ -131,7 +145,7 @@ export function TeamMemberForm({ staffMember, services, onSave, onCancel }: Team
 
       <div className="form-actions">
         <button type="button" className="btn btn-outline btn-sm" onClick={onCancel}>Cancel</button>
-        <button className="btn btn-sm" type="submit" disabled={!serviceIds.length || !workingDays.length || startTime >= endTime}>
+        <button className="btn btn-sm" type="submit" disabled={!serviceIds.length || !workingDays.length || startTime >= endTime || (!isEditing && !email.trim())}>
           {isEditing ? 'Save changes' : 'Add team member'}
         </button>
       </div>

@@ -3,11 +3,12 @@ import type { Service } from '../../types';
 
 type ServiceEditorProps = {
   service: Service;
+  categories: string[];
   onSave: (service: Service) => void;
   onCancel: () => void;
 };
 
-export function ServiceEditor({ service, onSave, onCancel }: ServiceEditorProps) {
+export function ServiceEditor({ service, categories, onSave, onCancel }: ServiceEditorProps) {
   const [form, setForm] = useState(service);
   const [imageError, setImageError] = useState('');
 
@@ -67,7 +68,7 @@ export function ServiceEditor({ service, onSave, onCancel }: ServiceEditorProps)
         <div>
           <label className="label" htmlFor="service-category">Category</label>
           <select id="service-category" className="field" value={form.category} onChange={event => updateField('category', event.target.value)}>
-            {['Cut & style', 'Colour', 'Treatments', 'Styling'].map(category => <option key={category}>{category}</option>)}
+            {categories.map(category => <option key={category}>{category}</option>)}
           </select>
         </div>
         <div>

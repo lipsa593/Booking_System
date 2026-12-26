@@ -1,38 +1,51 @@
-import express from "express";
-import cors from "cors";
-import { errorHandler, notFoundHandler } from "./middleware/error.middleware.js";
-import bookingRoutes from "./modules/Booking/booking.routers.js";
-import brandRoutes from "./modules/Brand/brand.routes.js";
-import reviewRoutes from "./modules/Review/review.routes.js";
-import serviceRoutes from "./modules/Service/service.routers.js";
-import teamRoutes from "./modules/Team/team.routes.js";
-import timeOffRoutes from "./modules/TimeOff/timeOff.routes.js";
-import userRoutes from "./modules/User/user.routes.js";
-import workingScheduleRoutes from "./modules/WorkingSchedule/workingSchedule.routes.js";
-
-const app = express();
-
-app.use(cors());
-app.use(express.json());
-
-app.get("/", (req, res) => {
-  res.send("Backend server is running!");
-});
-
-app.use("/api/brands", brandRoutes);
-app.use("/api/services", serviceRoutes);
-app.use("/api/teams", teamRoutes);
-app.use("/api/bookings", bookingRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/reviews", reviewRoutes);
-app.use("/api/time-off", timeOffRoutes);
-app.use("/api/working-schedules", workingScheduleRoutes);
-
-app.use(notFoundHandler);
-app.use(errorHandler);
-
-const PORT = Number(process.env.PORT) || 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+import express from "express"; // Load an imported value or module
+import cors from "cors"; // Load an imported value or module
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware.js"; // Load an imported value or module
+import bookingRoutes from "./modules/Booking/booking.routers.js"; // Load an imported value or module
+import brandRoutes from "./modules/Brand/brand.routes.js"; // Load an imported value or module
+import reviewRoutes from "./modules/Review/review.routes.js"; // Load an imported value or module
+import serviceRoutes from "./modules/Service/service.routers.js"; // Load an imported value or module
+import teamRoutes from "./modules/Team/team.routes.js"; // Load an imported value or module
+import timeOffRoutes from "./modules/TimeOff/timeOff.routes.js"; // Load an imported value or module
+import userRoutes from "./modules/User/user.routes.js"; // Load an imported value or module
+import workingScheduleRoutes from "./modules/WorkingSchedule/workingSchedule.routes.js"; // Load an imported value or module
+import authRoutes from "./modules/Auth/auth.routes.js";
+import serviceCategoryRoutes from "./modules/ServiceCategory/serviceCategory.routes.js";
+import { authenticate } from "./middleware/auth.middleware.js";
+import { ensureDefaultAdmin } from "./modules/Auth/auth.service.js";
+// Blank line
+const app = express(); // Store a value in a local variable
+// Blank line
+app.use(cors()); // Configure or handle a server route
+app.use(express.json()); // Configure or handle a server route
+// Blank line
+app.get("/", (req, res) => { // Configure or handle a server route
+  res.send("Backend server is running!"); // Continue the simple backend code
+}); // Continue the simple backend code
+// Blank line
+app.use("/api/auth", authRoutes);
+app.use("/api/service-categories", authenticate, serviceCategoryRoutes);
+app.use("/api", authenticate);
+app.use("/api/brands", brandRoutes); // Configure or handle a server route
+app.use("/api/services", serviceRoutes); // Configure or handle a server route
+app.use("/api/teams", teamRoutes); // Configure or handle a server route
+app.use("/api/bookings", bookingRoutes); // Configure or handle a server route
+app.use("/api/users", userRoutes); // Configure or handle a server route
+app.use("/api/reviews", reviewRoutes); // Configure or handle a server route
+app.use("/api/time-off", timeOffRoutes); // Configure or handle a server route
+app.use("/api/working-schedules", workingScheduleRoutes); // Configure or handle a server route
+// Blank line
+app.use(notFoundHandler); // Configure or handle a server route
+app.use(errorHandler); // Configure or handle a server route
+// Blank line
+const PORT = Number(process.env.PORT) || 5000; // Store a value in a local variable
+// Blank line
+ensureDefaultAdmin()
+  .then(() => {
+    app.listen(PORT, () => { // Configure or handle a server route
+      console.log(`Server running on port ${PORT}`); // Continue the simple backend code
+    }); // Continue the simple backend code
+  })
+  .catch((error) => {
+    console.error("Unable to create the default administrator", error);
+  });

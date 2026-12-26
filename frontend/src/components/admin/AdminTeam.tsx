@@ -6,28 +6,29 @@ import { TeamMemberForm } from './TeamMemberForm';
 type AdminTeamProps = {
   staff: Staff[];
   services: Service[];
-  onAdd: (person: Omit<Staff, 'id'>) => void;
+  onAdd: (person: Omit<Staff, 'id'>, account?: { email: string; password: string }) => void;
   onUpdate: (staffId: string, person: Omit<Staff, 'id'>) => void;
   onToggleActive: (staffId: string) => void;
+  onDelete: (staffId: string) => void;
 };
 
-export function AdminTeam({ staff, services, onAdd, onUpdate, onToggleActive }: AdminTeamProps) {
+export function AdminTeam({ staff, services, onAdd, onUpdate, onToggleActive, onDelete }: AdminTeamProps) {
   const [showForm, setShowForm] = useState(false);
   const [editingMember, setEditingMember] = useState<Staff | null>(null);
 
-  function addMember(person: Omit<Staff, 'id'>) {
-    onAdd(person);
+  function addMember(person: Omit<Staff, 'id'>, account?: { email: string; password: string }) {
+    onAdd(person, account);
     setShowForm(false);
   }
 
-  function saveMember(person: Omit<Staff, 'id'>) {
+  function saveMember(person: Omit<Staff, 'id'>, account?: { email: string; password: string }) {
     if (editingMember) {
       onUpdate(editingMember.id, person);
       setEditingMember(null);
       return;
     }
 
-    addMember(person);
+    addMember(person, account);
   }
 
   function startAddingMember() {
@@ -94,6 +95,7 @@ export function AdminTeam({ staff, services, onAdd, onUpdate, onToggleActive }: 
               <button className="subtle-action" onClick={() => onToggleActive(person.id)}>
                 {person.active ? 'Set away' : 'Make available'}
               </button>
+              <button className="subtle-action" onClick={() => onDelete(person.id)}>Delete</button>
             </div>
           </article>
         ))}

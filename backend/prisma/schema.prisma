@@ -1,185 +1,186 @@
-generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
-}
-
-datasource db {
-  provider = "postgresql"
-}
-
-
-enum UserRole {
-  CUSTOMER
-  ADMIN
-  THERAPIST
-}
-
-model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  password  String
-  phone     String?
-  role      UserRole @default(CUSTOMER)
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  team      Team?
-  sessions  Session[]
-  reviews   Review[]
-  bookings Booking[]
-}
-
-
-model Service {
-  id          Int      @id @default(autoincrement())
-  name        String
-  description String?
-  price       Decimal  @db.Decimal(10, 2)
-  duration    Int
-  image       String?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  bookings Booking[]
-}
-
-model Brand {
-    id        Int        @id @default(autoincrement())
-    name      String
-    image     String?
-    isActive  Boolean  @default(true)
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-}
-
-
-model Team{
-  id             Int      @id @default(autoincrement())
-  userId         Int      @unique
-  name           String
-  specialization String?
-  experience     Int?
-  bio            String?
-  profileImage   String?
-
-  isAvailable    Boolean  @default(true)
-
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  user           User     @relation(fields: [userId], references: [id])
-
-  bookings       Booking[]
-  workingSchedules WorkingSchedule[]
-  timeOffs       TimeOff[]
-}
-
-enum BookingStatus {
-  PENDING
-  CONFIRMED
-  COMPLETED
-  CANCELLED
-}
-
-model Booking {
-  id          Int           @id @default(autoincrement())
-
-  userId      Int
-  teamId      Int
-  serviceId   Int
-
-  bookingDate DateTime
-  startTime   DateTime
-  endTime     DateTime
-
-  status      BookingStatus @default(PENDING)
-
-  totalPrice  Decimal       @db.Decimal(10, 2)
-  notes       String?
-
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  review      Review?
-
-  user        User          @relation(fields: [userId], references: [id])
-  team        Team          @relation(fields: [teamId], references: [id])
-  service     Service       @relation(fields: [serviceId], references: [id])
-}
-
-
-model WorkingSchedule {
-  id          Int      @id @default(autoincrement())
-
-  teamId      Int
-  dayOfWeek   Int
-
-  startTime   String
-  endTime     String
-
-  isWorking   Boolean  @default(true)
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  team        Team     @relation(fields: [teamId], references: [id])
-
-  @@unique([teamId, dayOfWeek])
-}
-
-
-
-model TimeOff {
-  id          Int      @id @default(autoincrement())
-
-  teamId      Int
-  startDate   DateTime
-  endDate     DateTime
-  reason      String?
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  team        Team     @relation(fields: [teamId], references: [id])
-
-  @@index([teamId, startDate, endDate])
-}
-
-
-
-model Review {
-  id        Int      @id @default(autoincrement())
-
-  userId    Int
-  bookingId Int      @unique
-
-  rating    Int
-  comment   String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user      User     @relation(fields: [userId], references: [id])
-  booking   Booking  @relation(fields: [bookingId], references: [id])
-
-  @@index([userId])
-}
-
-
-
-model Session {
-  id               Int       @id @default(autoincrement())
-
-  userId           Int
-  refreshTokenHash String    @unique
-
-  expiresAt        DateTime
-  revokedAt        DateTime?
-
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-
-  user             User      @relation(fields: [userId], references: [id])
-
-  @@index([userId])
-}
+generator client { // Simple configuration line
+  provider = "prisma-client" // Simple configuration line
+  output   = "../src/generated/prisma" // Simple configuration line
+} // Simple configuration line
+// Blank line
+datasource db { // Simple configuration line
+  provider = "postgresql" // Simple configuration line
+} // Simple configuration line
+// Blank line
+// Blank line
+enum UserRole { // Simple configuration line
+  CUSTOMER // Simple configuration line
+  ADMIN // Simple configuration line
+  THERAPIST // Simple configuration line
+} // Simple configuration line
+// Blank line
+model User { // Simple configuration line
+  id        Int      @id @default(autoincrement()) // Simple configuration line
+  name      String // Simple configuration line
+  email     String   @unique // Simple configuration line
+  password  String // Simple configuration line
+  phone     String? // Simple configuration line
+  role      UserRole @default(CUSTOMER) // Simple configuration line
+  isActive  Boolean  @default(true) // Simple configuration line
+  createdAt DateTime @default(now()) // Simple configuration line
+  updatedAt DateTime @updatedAt // Simple configuration line
+  team      Team? // Simple configuration line
+  sessions  Session[] // Simple configuration line
+  reviews   Review[] // Simple configuration line
+  bookings Booking[] // Simple configuration line
+} // Simple configuration line
+// Blank line
+// Blank line
+model Service { // Simple configuration line
+  id          Int      @id @default(autoincrement()) // Simple configuration line
+  name        String // Simple configuration line
+  category    String   @default("General") // Simple configuration line
+  description String? // Simple configuration line
+  price       Decimal  @db.Decimal(10, 2) // Simple configuration line
+  duration    Int // Simple configuration line
+  image       String? // Simple configuration line
+  isActive    Boolean  @default(true) // Simple configuration line
+  createdAt   DateTime @default(now()) // Simple configuration line
+  updatedAt   DateTime @updatedAt // Simple configuration line
+  bookings Booking[] // Simple configuration line
+} // Simple configuration line
+// Blank line
+model Brand { // Simple configuration line
+    id        Int        @id @default(autoincrement()) // Simple configuration line
+    name      String // Simple configuration line
+    image     String? // Simple configuration line
+    isActive  Boolean  @default(true) // Simple configuration line
+    createdAt DateTime @default(now()) // Simple configuration line
+    updatedAt DateTime @updatedAt // Simple configuration line
+} // Simple configuration line
+// Blank line
+// Blank line
+model Team{ // Simple configuration line
+  id             Int      @id @default(autoincrement()) // Simple configuration line
+  userId         Int      @unique // Simple configuration line
+  name           String // Simple configuration line
+  specialization String? // Simple configuration line
+  experience     Int? // Simple configuration line
+  bio            String? // Simple configuration line
+  profileImage   String? // Simple configuration line
+// Blank line
+  isAvailable    Boolean  @default(true) // Simple configuration line
+// Blank line
+  createdAt      DateTime @default(now()) // Simple configuration line
+  updatedAt      DateTime @updatedAt // Simple configuration line
+// Blank line
+  user           User     @relation(fields: [userId], references: [id]) // Simple configuration line
+// Blank line
+  bookings       Booking[] // Simple configuration line
+  workingSchedules WorkingSchedule[] // Simple configuration line
+  timeOffs       TimeOff[] // Simple configuration line
+} // Simple configuration line
+// Blank line
+enum BookingStatus { // Simple configuration line
+  PENDING // Simple configuration line
+  CONFIRMED // Simple configuration line
+  COMPLETED // Simple configuration line
+  CANCELLED // Simple configuration line
+} // Simple configuration line
+// Blank line
+model Booking { // Simple configuration line
+  id          Int           @id @default(autoincrement()) // Simple configuration line
+// Blank line
+  userId      Int // Simple configuration line
+  teamId      Int // Simple configuration line
+  serviceId   Int // Simple configuration line
+// Blank line
+  bookingDate DateTime // Simple configuration line
+  startTime   DateTime // Simple configuration line
+  endTime     DateTime // Simple configuration line
+// Blank line
+  status      BookingStatus @default(PENDING) // Simple configuration line
+// Blank line
+  totalPrice  Decimal       @db.Decimal(10, 2) // Simple configuration line
+  notes       String? // Simple configuration line
+// Blank line
+  createdAt   DateTime      @default(now()) // Simple configuration line
+  updatedAt   DateTime      @updatedAt // Simple configuration line
+  review      Review? // Simple configuration line
+// Blank line
+  user        User          @relation(fields: [userId], references: [id]) // Simple configuration line
+  team        Team          @relation(fields: [teamId], references: [id]) // Simple configuration line
+  service     Service       @relation(fields: [serviceId], references: [id]) // Simple configuration line
+} // Simple configuration line
+// Blank line
+// Blank line
+model WorkingSchedule { // Simple configuration line
+  id          Int      @id @default(autoincrement()) // Simple configuration line
+// Blank line
+  teamId      Int // Simple configuration line
+  dayOfWeek   Int // Simple configuration line
+// Blank line
+  startTime   String // Simple configuration line
+  endTime     String // Simple configuration line
+// Blank line
+  isWorking   Boolean  @default(true) // Simple configuration line
+// Blank line
+  createdAt   DateTime @default(now()) // Simple configuration line
+  updatedAt   DateTime @updatedAt // Simple configuration line
+// Blank line
+  team        Team     @relation(fields: [teamId], references: [id]) // Simple configuration line
+// Blank line
+  @@unique([teamId, dayOfWeek]) // Simple configuration line
+} // Simple configuration line
+// Blank line
+// Blank line
+// Blank line
+model TimeOff { // Simple configuration line
+  id          Int      @id @default(autoincrement()) // Simple configuration line
+// Blank line
+  teamId      Int // Simple configuration line
+  startDate   DateTime // Simple configuration line
+  endDate     DateTime // Simple configuration line
+  reason      String? // Simple configuration line
+// Blank line
+  createdAt   DateTime @default(now()) // Simple configuration line
+  updatedAt   DateTime @updatedAt // Simple configuration line
+// Blank line
+  team        Team     @relation(fields: [teamId], references: [id]) // Simple configuration line
+// Blank line
+  @@index([teamId, startDate, endDate]) // Simple configuration line
+} // Simple configuration line
+// Blank line
+// Blank line
+// Blank line
+model Review { // Simple configuration line
+  id        Int      @id @default(autoincrement()) // Simple configuration line
+// Blank line
+  userId    Int // Simple configuration line
+  bookingId Int      @unique // Simple configuration line
+// Blank line
+  rating    Int // Simple configuration line
+  comment   String? // Simple configuration line
+// Blank line
+  createdAt DateTime @default(now()) // Simple configuration line
+  updatedAt DateTime @updatedAt // Simple configuration line
+// Blank line
+  user      User     @relation(fields: [userId], references: [id]) // Simple configuration line
+  booking   Booking  @relation(fields: [bookingId], references: [id]) // Simple configuration line
+// Blank line
+  @@index([userId]) // Simple configuration line
+} // Simple configuration line
+// Blank line
+// Blank line
+// Blank line
+model Session { // Simple configuration line
+  id               Int       @id @default(autoincrement()) // Simple configuration line
+// Blank line
+  userId           Int // Simple configuration line
+  refreshTokenHash String    @unique // Simple configuration line
+// Blank line
+  expiresAt        DateTime // Simple configuration line
+  revokedAt        DateTime? // Simple configuration line
+// Blank line
+  createdAt        DateTime  @default(now()) // Simple configuration line
+  updatedAt        DateTime  @updatedAt // Simple configuration line
+// Blank line
+  user             User      @relation(fields: [userId], references: [id]) // Simple configuration line
+// Blank line
+  @@index([userId]) // Simple configuration line
+} // Simple configuration line

@@ -13,9 +13,10 @@ type AdminAppointmentsProps = {
   staffById: (id: string) => Staff | undefined;
   onUpdateStatus: (bookingId: string, status: string) => void;
   onReassign: (bookingId: string, staffId: string) => void;
+  onDelete: (bookingId: string) => void;
 };
 
-export function AdminAppointments({ bookings, staff, services, serviceById, staffById, onUpdateStatus, onReassign }: AdminAppointmentsProps) {
+export function AdminAppointments({ bookings, staff, services, serviceById, staffById, onUpdateStatus, onReassign, onDelete }: AdminAppointmentsProps) {
   const [query, setQuery] = useState('');
   const [filterDate, setFilterDate] = useState('');
   const [filterStaff, setFilterStaff] = useState('');
@@ -130,6 +131,7 @@ export function AdminAppointments({ bookings, staff, services, serviceById, staf
             {booking.status === 'reassignment-required'
               ? <button className="btn btn-sm reassign-button" onClick={() => openReassignment(booking)}>Reassign therapist</button>
               : <span className="no-appointment-action">—</span>}
+            <button className="subtle-action" onClick={() => onDelete(booking.id)}>Delete</button>
           </div>
         ))}
         {filteredBookings.length === 0 && (

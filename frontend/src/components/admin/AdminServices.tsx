@@ -7,21 +7,25 @@ import { ServiceEditor } from './ServiceEditor';
 type AdminServicesProps = {
   services: Service[];
   editingService: Service | null;
+  categories: string[];
   onAdd: () => void;
   onEdit: (service: Service) => void;
   onSave: (service: Service) => void;
   onCancelEdit: () => void;
   onToggleActive: (serviceId: string) => void;
+  onDelete: (serviceId: string) => void;
 };
 
 export function AdminServices({
   services,
   editingService,
+  categories,
   onAdd,
   onEdit,
   onSave,
   onCancelEdit,
   onToggleActive,
+  onDelete,
 }: AdminServicesProps) {
   return (
     <div className="admin-page-content">
@@ -40,6 +44,7 @@ export function AdminServices({
         <ServiceEditor
           key={editingService.id}
           service={editingService}
+          categories={categories}
           onSave={onSave}
           onCancel={onCancelEdit}
         />
@@ -70,6 +75,7 @@ export function AdminServices({
               <button className="subtle-action" onClick={() => onToggleActive(service.id)}>
                 {service.active ? 'Hide' : 'Activate'}
               </button>
+              <button className="subtle-action" onClick={() => onDelete(service.id)}>Delete</button>
             </div>
           </article>
         ))}

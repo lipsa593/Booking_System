@@ -1,8 +1,10 @@
    import { useState } from 'react';
+   import { useMutation } from '@tanstack/react-query';
 import { ArrowRight, Check, Flower2 } from 'lucide-react';
 import { Link } from 'wouter';
   import { useForm } from 'react-hook-form';
 import type { UserProfile } from '../../types';
+import { apiRequest, setAuthToken } from '../../api';
 
   type AccountFormValues = {
     name: string;
@@ -12,7 +14,17 @@ import type { UserProfile } from '../../types';
 
 type AccountFormProps = {
   mode: 'login' | 'signup';
-  onAuthenticated: (profile: UserProfile) => void;
+  onAuthenticated: (profile: UserProfile, role: string) => void;
+};
+
+type AuthResponse = {
+  token: string;
+  user: {
+    id: number;
+    name: string;
+    email: string;
+    role: 'CUSTOMER' | 'ADMIN' | 'THERAPIST';
+  };
 };
 
 export function AccountForm({ mode, onAuthenticated }: AccountFormProps) {
@@ -22,22 +34,39 @@ export function AccountForm({ mode, onAuthenticated }: AccountFormProps) {
     defaultValues: { name: '', email: '', password: '' },
   });
 
-  function submitAccount(values: AccountFormValues) {
-    const email = values.email.trim();
-    const enteredName = values.name.trim();
+  const authMutation = useMutation({
+    mutationFn: async (values: AccountFormValues) => {
+      const email = values.email.trim();
+      const enteredName = values.name.trim();
+      return apiRequest<AuthResponse>(
+        isSignUp ? '/auth/signup' : '/auth/login',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            ...(isSignUp && { name: enteredName }),
+            email,
+            password: values.password,
+          }),
+        },
+      );
+    },
+  });
 
-    onAuthenticated({
-      name: enteredName || email.split('@')[0],
-      email,
-      phone: '',
-    });
+  async function submitAccount(values: AccountFormValues) {
+    try {
+      setMessage('');
+      const result = await authMutation.mutateAsync(values);
 
-    // Login is simulated; credentials are not validated or stored.
-    setMessage(
-      isSignUp
-        ? 'Thanks for signing up! Account creation is a demo for now.'
-        : 'You’re signed in for this demo. Your profile stays in memory until you refresh.',
-    );
+      setAuthToken(result.token);
+      onAuthenticated({
+        name: result.user.name,
+        email: result.user.email,
+        phone: '',
+      }, result.user.role.toLowerCase());
+      setMessage(isSignUp ? 'Your account was created successfully.' : 'You are signed in.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Unable to sign in.');
+    }
   }
 
   return (
@@ -86,7 +115,7 @@ export function AccountForm({ mode, onAuthenticated }: AccountFormProps) {
           {isSignUp ? 'Already have an account?' : 'New to Mysa House?'}{' '}
           <Link href={isSignUp ? '/login' : '/signup'}>{isSignUp ? 'Sign in' : 'Create an account'}</Link>
         </p>
-        <p className="account-demo-note">Demo page only: passwords are not sent, checked, or stored.</p>
+        <p className="account-demo-note">Your credentials are checked securely by the API.</p>
       </section>
     </main>
   );

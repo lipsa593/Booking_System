@@ -1,5 +1,4 @@
-import { ArrowLeft, CalendarDays, Flower2, Scissors, Sparkles, Tags, UserRound, Clock3 } from 'lucide-react';
-import { Link } from 'wouter';
+import { CalendarDays, Flower2, Scissors, Sparkles, Tags, UserRound, Clock3 } from 'lucide-react';
 
 export type AdminTab = 'Overview' | 'Services' | 'Team' | 'Team Availability' | 'Brands' | 'Appointments';
 
@@ -9,9 +8,10 @@ type AdminSidebarProps = {
   currentTab: AdminTab;
   upcomingCount: number;
   onChangeTab: (tab: AdminTab) => void;
+  onOpenProfile: () => void;
 };
 
-export function AdminSidebar({ currentTab, upcomingCount, onChangeTab }: AdminSidebarProps) {
+export function AdminSidebar({ currentTab, upcomingCount, onChangeTab, onOpenProfile }: AdminSidebarProps) {
   function getTabIcon(tab: AdminTab) {
     switch (tab) {
       case 'Overview':
@@ -53,17 +53,13 @@ export function AdminSidebar({ currentTab, upcomingCount, onChangeTab }: AdminSi
       ))}
 
       <div className="sidebar-bottom">
-        <div className="admin-user">
+        <button type="button" className="admin-user" onClick={onOpenProfile} aria-label="Open admin profile">
           <span>MH</span>
           <div>
             <b>Mysa House</b>
-            <small>Demo workspace</small>
+            <small>Admin profile</small>
           </div>
-        </div>
-        <Link href="/" className="exit-link">
-          <ArrowLeft size={15} />
-          Back to salon
-        </Link>
+        </button>
       </div>
     </aside>
   );

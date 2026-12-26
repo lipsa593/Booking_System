@@ -1,15 +1,13 @@
-import { ArrowRight, Bell, ChevronDown, Flower2, UserRound } from 'lucide-react';
+import { ArrowRight, Bell, Flower2, UserRound } from 'lucide-react';
 import { Link } from 'wouter';
 
 type SiteHeaderProps = {
-  role: string;
   isLoggedIn: boolean;
   notificationCount: number;
-  onRoleChange: (role: string) => void;
   onCustomerNavigate: () => void;
 };
 
-export function SiteHeader({ role, isLoggedIn, notificationCount, onRoleChange, onCustomerNavigate }: SiteHeaderProps) {
+export function SiteHeader({ isLoggedIn, notificationCount, onCustomerNavigate }: SiteHeaderProps) {
   return (
     <header className="topbar">
       <div className="wrap topbar-inner">
@@ -26,15 +24,6 @@ export function SiteHeader({ role, isLoggedIn, notificationCount, onRoleChange, 
         <div className="top-actions">
           {isLoggedIn ? (
             <>
-              <div className="role-select">
-                <span>Demo view</span>
-                <select aria-label="Switch demo view" value={role} onChange={event => onRoleChange(event.target.value)} data-testid="select-demo-role">
-                  <option value="customer">Customer</option>
-                  <option value="staff">Staff</option>
-                  <option value="admin">Admin</option>
-                </select>
-                <ChevronDown size={14} />
-              </div>
               <Link className="profile-icon-link" href="/profile" aria-label="Open profile" title="Profile">
                 <UserRound size={19} />
               </Link>
